@@ -1,0 +1,39 @@
+{
+  "name": "comp3028",
+  "version": "0.0.0",
+  "private": true,
+ "scripts": {
+    "start": "node scripts/db-boot.js && node app.js",
+    "dev": "node scripts/db-boot.js && DEBUG=* node app.js",
+    "db:inspect": "node scripts/db-inspect.js",
+    "db:tables": "node scripts/db-inspect.js --list",
+    "db:table": "node scripts/db-inspect.js --table=users",
+    "db:rows": "node scripts/db-inspect.js --table=users --data --limit=10",
+    "db:schema": "node scripts/db-inspect.js --all",
+    "db:reset": "node scripts/db-reset.js --yes",
+    "db:reset:tables": "node scripts/db-reset.js --tables --yes",
+    "db:reset:tables+seq": "node scripts/db-reset.js --tables --seq --yes",
+    "db:reset:schema": "node scripts/db-reset.js --yes", 
+    "db:reset:custom": "node scripts/db-reset.js --schema=my_schema --yes"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "~1.4.4",
+    "debug": "~2.6.9",
+    "docker": "^0.2.14",
+    "docker-compose": "^1.3.0",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.2",
+    "http-errors": "~1.6.3",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.1",
+    "nodemailer": "^7.0.9",
+    "pg": "^8.16.3"
+  },
+  "type": "module",
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  }
+}

@@ -1,0 +1,26 @@
+
+<h2>My Appointments</h2>
+<a href="/appointments/new" class="btn">Book Appointment</a>
+<table>
+  <tr>
+    <th>Description</th>
+    <th>Date</th>
+    <th>Action</th>
+  </tr>
+  <% appointments.forEach(app => { %>
+    <tr>
+      <td><%= app.appointment_description %></td>
+      <td><%= new Date(app.appointment_date).toLocaleDateString('en-AU') %></td>
+      <td>
+        <% if (new Date(app.appointment_date) >= new Date()) { %>
+          <form method="POST" action="/appointments/<%= app.appointment_id %>/cancel" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+            <button type="submit" class="btn btn-danger">Cancel</button>
+          </form>
+        <% } else { %>
+          <span>Past</span>
+        <% } %>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+

@@ -1,0 +1,44 @@
+
+
+<div class="social-profile-card">
+  <!-- Banner -->
+  <div class="profile-banner">
+    <h1>Create Appointment</h1>
+  </div>
+
+  <!-- Body -->
+  <div class="profile-body">
+    <% if (contentData.error) { %>
+      <p style="color:red;"><%= contentData.error %></p>
+    <% } %>
+
+    <form action="/appointments/new" method="POST">
+      <!-- Description -->
+      <label for="appointment_description">Description</label>
+      <input 
+        type="text" 
+        id="appointment_description" 
+        name="appointment_description" 
+        placeholder="Enter appointment details"
+        value="<%= contentData.appointment_description || '' %>"
+        required
+      />
+
+      <!-- Date -->
+      <label for="appointment_date">Date</label>
+      <input 
+        type="date" 
+        id="appointment_date" 
+        name="appointment_date" 
+        value="<%= contentData.appointment_date || '' %>"
+        min="<%= new Date().toISOString().split('T')[0] %>" 
+        required
+      />
+
+      <!-- Submit Button -->
+      <div class="profile-actions">
+        <button type="submit" class="btn">Book Appointment</button>
+      </div>
+    </form>
+  </div>
+</div>

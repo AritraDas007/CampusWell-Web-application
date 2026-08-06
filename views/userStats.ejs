@@ -1,0 +1,46 @@
+<!-- views/partials/userStats.ejs -->
+<style>
+  .user-stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 10px 0 0;
+  }
+  .user-stats .stat {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 10px 12px;
+    min-width: 160px;
+  }
+  .user-stats .k { font-size: .8rem; opacity: .8; margin-bottom: 4px; }
+  .user-stats .v { font-weight: 600; display: flex; align-items: baseline; gap: 6px; }
+  .user-stats .muted { opacity: .7; font-weight: 400; font-size: .9rem; }
+  @media (max-width: 640px) {
+    .user-stats .stat { min-width: unset; flex: 1 1 46%; }
+  }
+</style>
+
+<div class="user-stats">
+  <% if (typeof accountAge !== 'undefined' && accountAge && Number.isFinite(accountAge.days)) { %>
+    <div class="stat">
+      <div class="k">Account age</div>
+      <div class="v">
+        <span><%= accountAge.days %> days</span>
+        <% if (typeof accountTenure !== 'undefined' && accountTenure) { %>
+          <span class="muted">(<%= accountTenure %>)</span>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (typeof loginStreak !== 'undefined' && loginStreak) { %>
+    <div class="stat">
+      <div class="k">Login streak</div>
+      <div class="v">
+        <span><strong><%= loginStreak.current ?? 0 %></strong></span>
+        <span class="muted">best <%= loginStreak.longest ?? 0 %></span>
+      </div>
+    </div>
+  <% } %>
+</div>

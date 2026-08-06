@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Register for <%= title %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+  </head>
+  <body>
+    <h1><%= title %></h1>
+
+    <div class="glass">
+
+      <% if (typeof message !== 'undefined') { %>
+        <p class="error-message"><%= message %></p>
+      <% } %>
+      <form action="/register" method="post" novalidate>
+        <label for="email">Email:</label>
+        <input id="email" name="email" type="text" placeholder="Email">
+
+        <label for="pass">Password:</label>
+        <input id="pass" name="password" type="password" placeholder="Password">
+
+        <label for="cpass">Confirm Password:</label>
+        <input id="cpass" name="password2" type="password" placeholder="Confirm Password">
+
+        <button class="button" type="submit">Create Account</button>
+      </form>
+
+      <div class="options">
+        <p>Already have an account?
+          <a href="/"> Login</a>
+        </p>
+      </div>
+    </div>
+  </body>
+
+  <script>
+    const form = document.querySelector('form');
+    
+    form.addEventListener('submit', function(event) {
+      // Remove previous error messages
+      document.querySelectorAll('.error-message').forEach(e => e.remove());
+
+      let hasError = false;
+
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('pass');
+      const cpassInput = document.getElementById('cpass');
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value.trim();
+      const password2 = cpassInput.value.trim();
+
+      const showError = (message, element) => {
+        const p = document.createElement('p');
+        p.className = 'error-message';
+        p.style.color = '#e74c3c';
+        p.textContent = message;
+        element.insertAdjacentElement('afterend', p);
+      }
+
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email) {
+        showError('Email is required.', emailInput);
+        hasError = true;
+      } else if (!emailRegex.test(email)) {
+        showError('Invalid email format.', emailInput);
+        hasError = true;
+      }
+
+      // Password validation: at least 8 chars, 1 letter, 1 special char
+      const passwordRegex = /^(?=.*[A-Za-z])(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]).{8,}$/;
+      if (!password) {
+        showError('Password is required.', passwordInput);
+        hasError = true;
+      } else if (!passwordRegex.test(password)) {
+        showError('Password must be at least 8 characters, include 1 letter and 1 special character.', passwordInput);
+        hasError = true;
+      }
+
+      // Confirm password
+      if (!password2) {
+        showError('Confirm Password is required.', cpassInput);
+        hasError = true;
+      } else if (password && password2 && password !== password2) {
+        showError('Passwords do not match.', cpassInput);
+        hasError = true;
+      }
+
+      if (hasError) {
+        event.preventDefault(); // stop form submission
+      }
+    });
+  </script>
+</html>

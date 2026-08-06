@@ -1,0 +1,177 @@
+<!-- views/achievements.ejs -->
+<div class="achievements">
+  <div class="achievements-header">
+    <p>Browse all achievements you can earn.</p>
+    <%- include('userStats') %>
+  </div>
+
+  <% if (!achievements || achievements.length === 0) { %>
+    <div class="empty"><p>No achievements found.</p></div>
+  <% } else { %>
+    <div class="achievements-grid">
+      <% achievements.forEach(function(a){ 
+           var isUnlocked = unlockedCodes.includes(a.code);     // <- use array from controller
+           var progressPct = (typeof a.progress === 'number') ? Math.round(a.progress * 100) : null;
+      %>
+        <article
+          class="ach-card <%= isUnlocked ? 'is-unlocked' : 'is-locked' %>"
+          data-ach-id="<%= a.id %>"
+          data-locked="<%= isUnlocked ? 'false' : 'true' %>"
+          <%= isUnlocked ? 'role="button" tabindex="0" aria-disabled="false"' : 'tabindex="-1" aria-disabled="true"' %>
+          aria-label="<%= (isUnlocked ? 'Unlocked' : 'Locked') %> achievement: <%= a.name %>">
+
+          <header class="ach-title">
+            <span class="ach-icon"><%= a.icon ? a.icon : (isUnlocked ? '🏆' : '🔒') %></span>
+            <h3><%= a.name %></h3>
+            <span class="ach-status <%= isUnlocked ? 'ok' : 'locked' %>">
+              <%= isUnlocked ? 'Unlocked' : 'Locked' %>
+            </span>
+          </header>
+
+          <p class="ach-desc"><%= a.short_description %></p>
+
+          <div class="ach-meta">
+            <span class="ach-points"><%= a.points %> pts</span>
+            <code class="ach-code"><%= a.code %></code>
+          </div>
+
+          <% if (progressPct !== null && !isUnlocked) { %>
+            <div class="ach-progress" aria-label="Progress <%= progressPct %>%">
+              <div class="ach-progress__bar" style="width:<%= progressPct %>%"></div>
+              <span class="ach-progress__text"><%= progressPct %>%</span>
+            </div>
+          <% } %>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
+</div>
+
+<!-- Modal -->
+<div id="ach-modal" class="ach-modal" aria-hidden="true">
+  <div class="ach-modal__backdrop"></div>
+  <div class="ach-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="ach-modal-title">
+    <div class="ach-modal__body">
+      <button class="ach-modal__close" aria-label="Close">✕</button>
+
+      <header class="achm-header">
+        <div class="achm-title">
+          <span class="achm-icon"></span>
+          <h2 id="ach-modal-title"></h2>
+        </div>
+        <div class="achm-right">
+          <span class="achm-points"></span>
+          <code class="achm-code"></code>
+        </div>
+      </header>
+
+      <p class="achm-desc"></p>
+
+      <section class="achm-details">
+        <div><span class="k">Category</span><span class="v achm-category"></span></div>
+        <div><span class="k">Difficulty</span><span class="v achm-difficulty"></span></div>
+        <div><span class="k">Reward</span><span class="v achm-reward"></span></div>
+        <!-- Hint removed -->
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById('ach-modal');
+  const el = (sel) => modal.querySelector(sel);
+
+  const map = {
+    title: el('#ach-modal-title'),
+    icon: el('.achm-icon'),
+    points: el('.achm-points'),
+    code: el('.achm-code'),
+    desc: el('.achm-desc'),
+    cat: el('.achm-category'),
+    diff: el('.achm-difficulty'),
+    reward: el('.achm-reward'),
+    close: el('.ach-modal__close'),
+    backdrop: el('.ach-modal__backdrop'),
+  };
+
+  function openModal(data) {
+    const rewardType = data.reward_type ?? 'pts';
+    const rewardVal  = (data.reward_value ?? data.points ?? '').toString();
+    const rewardTxt  = rewardVal ? `${rewardVal} ${rewardType}` : '—';
+
+    map.icon.textContent   = data.icon || '🏆';
+    map.title.textContent  = data.name || 'Achievement';
+    map.points.textContent = `${data.points ?? 0} pts`;
+    map.code.textContent   = data.code || '';
+    map.desc.textContent   = data.description || data.short_description || 'No description.';
+    map.cat.textContent    = data.category || '—';
+    map.diff.textContent   = data.difficulty || '—';
+    map.reward.textContent = rewardTxt;
+
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeModal() {
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  // Open modal on click (unlocked only)
+  document.addEventListener('click', async (e) => {
+    const card = e.target.closest('.ach-card');
+    if (!card) return;
+    if (card.classList.contains('is-locked') || card.getAttribute('aria-disabled') === 'true') return;
+
+    const id = card.getAttribute('data-ach-id');
+    try {
+      const res = await fetch(`/api/achievements/${id}`);
+      if (!res.ok) throw new Error('Failed to load');
+      openModal(await res.json());
+    } catch (err) {
+      console.error(err);
+    }
+  });
+
+  // Keyboard open (Enter/Space) for unlocked only
+  document.addEventListener('keydown', async (e) => {
+    if (!['Enter',' '].includes(e.key)) return;
+    const card = e.target.closest('.ach-card');
+    if (!card) return;
+    if (card.classList.contains('is-locked') || card.getAttribute('aria-disabled') === 'true') return;
+
+    e.preventDefault();
+    const id = card.getAttribute('data-ach-id');
+    try {
+      const res = await fetch(`/api/achievements/${id}`);
+      if (!res.ok) throw new Error('Failed to load');
+      openModal(await res.json());
+    } catch (err) {
+      console.error(err);
+    }
+  });
+
+  // Close handlers
+  map.close.addEventListener('click', closeModal);
+  map.backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.getAttribute('aria-hidden') === 'false') closeModal();
+  });
+})();
+</script>
+
+<style>
+/* Prevent interaction with locked cards (JS also guards) */
+.ach-card.is-locked { pointer-events: none; cursor: default; }
+.ach-card.is-unlocked { cursor: pointer; }
+
+/* Optional visual cues (keep/tweak as you like) */
+.ach-card.is-locked { opacity: 0.6; filter: grayscale(0.8); }
+.ach-card.is-unlocked { opacity: 1; border: 1px solid rgba(0,255,200,0.5); }
+
+/* Modal base visibility */
+.no-scroll { overflow: hidden; }
+.ach-modal[aria-hidden="true"]  { display: none; }
+.ach-modal[aria-hidden="false"] { display: block; }
+</style>

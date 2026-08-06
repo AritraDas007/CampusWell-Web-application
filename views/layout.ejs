@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>
+    <%= title || 'Dashboard' %>
+  </title>
+  <link rel="stylesheet" href="/stylesheets/dashboard.css" />
+</head>
+
+<body>
+
+  <!-- Page chrome -->
+  <div class="app-shell">
+    <!-- Sidebar (left) -->
+    <nav class="sb" aria-label="Sidebar">
+      <div class="sb-inner">
+        <div class="sb-brand">
+          <span class="sb-logo">🏫</span>
+          <span class="sb-title">CampusWell</span>
+        </div>
+
+        <ul class="sb-menu">
+          <li><a href="/dashboard" class="<%= active==='dashboard' ? 'active' : '' %>">
+              <span class="icon">🏠</span>
+              <span class="label">Overview</span>
+            </a></li>
+
+          <ul class="sb-menu">
+            <li><a href="/showProfile" class="<%= active==='dashboard' ? 'active' : '' %>">
+                <span class="icon">P</span>
+                <span class="label">profile</span>
+              </a></li>
+
+            <li><a href="/social" class="<%= active==='social' ? 'active' : '' %>">
+                <span class="icon">👥</span>
+                <span class="label">Social</span>
+                <a href="/achievements" class="<%= active==='achievements' ? 'active' : '' %>">
+                  <span class="icon">🏆</span>
+                  <span class="label">Achievements</span>
+                </a>
+            </li>
+
+            <li><a href="/mood" class="<%= active === 'mood'? 'active':''%> ">
+                <span class="moodIcon">123</span>
+                <span class="label">Mood</span>
+              </a></li>
+
+          </ul>
+
+
+          <div class="sb-footer">
+            <button class="btn-logout" onclick="window.location.href='/'">↩ <span class="label">Logout</span></button>
+          </div>
+      </div>
+    </nav>
+
+    <!-- Main (right) -->
+    <main class="app-main" role="main">
+      <header class="topbar">
+        <h1>
+          <%= heading || title || 'Dashboard' %>
+        </h1>
+        <div class="spacer"></div>
+        <div class="userpill">
+          <span class="avatar">👤</span>
+          
+        </div>
+      </header>
+
+      <!-- This is the SCROLLING area -->
+      <section class="content content-scroll">
+        <% if (typeof content !=='undefined' ) { %>
+          <%- content %>
+            <% } else if (typeof contentView !=='undefined' ) { %>
+              <%- include(contentView, contentData || {}) %>
+                <% } %>
+      </section>
+
+
+    </main>
+  </div>
+</body>
+
+</html>

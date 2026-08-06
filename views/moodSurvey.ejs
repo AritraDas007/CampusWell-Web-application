@@ -1,0 +1,36 @@
+<!-- views/moodSurvey.ejs -->
+<form action="/mood" method="POST" class="mood-form">
+  <div class="mood-form-header">
+    <h2>
+      Your Daily mood update form.
+    </h2>
+  </div>
+  <div class="questions">
+    <% (questions || []).forEach((q, idx)=> { %>
+      <fieldset class="question">
+        <legend>
+          <%= idx + 1 %>. <%= q.prompt %>
+        </legend>
+
+        <label>
+          <input type="radio" name="answers[<%= q.id %>]" value="A" required>
+          <span>A. <%= q.opt_a %></span>
+        </label>
+        <label>
+          <input type="radio" name="answers[<%= q.id %>]" value="B">
+          <span>B. <%= q.opt_b %></span>
+        </label>
+        <label>
+          <input type="radio" name="answers[<%= q.id %>]" value="C">
+          <span>C. <%= q.opt_c %></span>
+        </label>
+        <label>
+          <input type="radio" name="answers[<%= q.id %>]" value="D">
+          <span>D. <%= q.opt_d %></span>
+        </label>
+      </fieldset>
+      <% }) %>
+  </div>
+
+  <button type="submit" class="btn">Submit</button>
+</form>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css" />
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <h1><%= title %></h1>
+
+    <div class="glass">
+      <h2>Login</h2>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="error-box"><%= error %></div>
+      <% } %>
+
+      <form action="/login" method="post">
+        <label for="email">Email:</label>
+        <input id="email" name="email" type="text" placeholder="Email" value="<%= email || '' %>">
+
+        <label for="password">Password:</label>
+        <input id="password" name="password" type="password" placeholder="Password">
+
+        <button class="button" type="submit">Login</button>
+      </form>
+
+      <div class="options">
+        <p>Don't have an account?
+          <a class="go-register" href="/register">Register here</a>
+        </p>
+        <br>
+        
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById('loginForm');
+      const errorBox = document.getElementById('errorBox');
+
+      form.addEventListener('submit', function(event) {
+        errorBox.style.display = 'none';
+        errorBox.textContent = '';
+
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        let messages = [];
+
+        if (!email) messages.push('Email is required.');
+        if (!password) messages.push('Password is required.');
+
+        if (messages.length > 0) {
+          event.preventDefault(); // stop submission
+          errorBox.textContent = messages.join(' ');
+          errorBox.style.display = 'block';
+        }
+      });
+    </script>
+  </body>
+</html>
